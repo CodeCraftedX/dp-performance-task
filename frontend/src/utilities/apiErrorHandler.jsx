@@ -46,6 +46,43 @@ export const handleApiError = (error, operation = "operation") => {
 };
 
 /**
+ * Show user-friendly error notification
+ * @param {string} message - Error message to display
+ * @param {string} type - Type of notification (error, warning, info)
+ */
+export const showErrorNotification = (message, type = 'error') => {
+  if (typeof window !== 'undefined' && window.alert) {
+    window.alert(`${type.toUpperCase()}: ${message}`);
+  }
+  console.error(`[${type.toUpperCase()}] ${message}`);
+};
+
+/**
+ * Create standardized error response handler
+ * @param {string} operation - Description of the operation
+ * @param {boolean} showNotification - Whether to show user notification
+ * @returns {Function} Error handler function
+ */
+export const createErrorHandler = (operation, showNotification = true) => {
+  return (error) => {
+    const message = handleApiError(error, operation);
+    
+    if (showNotification) {
+      showErrorNotification(message);
+    }
+
+    console.error(`Error in ${operation}:`, {
+      message,
+      status: error.response?.status,
+      data: error.response?.data,
+      stack: error.stack
+    });
+
+    throw new Error(message);
+  };
+};
+
+/**
  * Retry a function with exponential backoff
  * @param {Function} fn - Function to retry
  * @param {number} maxRetries - Maximum number of retries

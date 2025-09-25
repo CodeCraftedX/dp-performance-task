@@ -1,8 +1,8 @@
-import { Fragment } from "react";
+import { Fragment, useMemo } from "react";
 import { NavLink } from "react-router-dom";
 import { Menu, Popover, Transition } from "@headlessui/react";
 import { MenuIcon, XIcon } from "@heroicons/react/outline";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { signOutUser } from "../../redux/user/userLogoutSlice";
@@ -10,6 +10,7 @@ import { EditUserForm } from "./EditUserForm";
 import profileIcon from "../../assets/user.svg";
 import cookie from "js-cookie";
 import UserBanner from "../../components/sharedComponents/UserBanner";
+import { selectUserInfo, selectIsAuthenticated } from "../../utilities/reduxOptimization";
 
 const navigation = [
   { name: "Home", to: "/" },
@@ -28,25 +29,36 @@ const Navbar = ({}) => {
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isLoggedIn = cookie.get("isLoggedIn");
-  const [isProfileEditorRendered, setProfileEditorRendered] = useState(false);
-  const [selectedImage, setSelectedImage] = useState(null);
-  const userId = cookie.get("userId");
-  const isUser = cookie.get("isUser");
+  
+  const userInfo = useSelector(selectUserInfo);
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  
+  const isLoggedIn = isAuthenticated || cookie.get("isLoggedIn");
+  const userId = userInfo?.id || cookie.get("userId");
+  const isUser = userInfo?.roles?.isUser || cookie.get("isUser");
   const profileImage = cookie.get("profileImage");
   const isProfileConfirmed = cookie.get("profileCofirmed");
   const isSettingsConfirmed = cookie.get("settings_confirmed");
+  const orgId = cookie.get('orgId');
+  
+  const [isProfileEditorRendered, setProfileEditorRendered] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
   const [meta, setMeta] = useState(cookie.get("isMetaAdmin"));
   const [admin, setAdmin] = useState(cookie.get("isBxdpAdmin"));
-  const isOrgAdmin = cookie.get("isOrgAdmin")
-  const isOrgUser = cookie.get("isOrgUser")
-  const orgId = cookie.get('orgId')
-  const currentPath = window.location.pathname;
-  const dashboard = (isOrgAdmin=="true") || (isOrgUser=="true") ? "org_dashboard" : "dashboard"
+  
+  // Memoize expensive computations
+  const currentPath = useMemo(() => window.location.pathname, [location.pathname]);
+  const isOrgAdmin = useMemo(() => userInfo?.roles?.isOrgAdmin || cookie.get("isOrgAdmin"), [userInfo]);
+  const isOrgUser = useMemo(() => userInfo?.roles?.isOrgUser || cookie.get("isOrgUser"), [userInfo]);
+  const dashboard = useMemo(() => 
+    (isOrgAdmin === "true") || (isOrgUser === "true") ? "org_dashboard" : "dashboard",
+    [isOrgAdmin, isOrgUser]
+  );
+  
   useEffect(() => {
-    setMeta(cookie.get("isMetaAdmin"))
-    setAdmin(cookie.get("isBxdpAdmin"))
-  }, [])
+    setMeta(cookie.get("isMetaAdmin"));
+    setAdmin(cookie.get("isBxdpAdmin"));
+  }, []);
 
   console.log("isProfileConfirmed: "+ isProfileConfirmed)
   console.log("isUser: "+ isUser)

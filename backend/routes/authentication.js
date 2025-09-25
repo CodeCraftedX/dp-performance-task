@@ -3,6 +3,7 @@ const authRouter = Router();
 const authControl = require("../controllers/authentication");
 const corsHeader = require("../config/corsHeader");
 const { checkForOrg, checkForUser } = require("../helpers/validation");
+const { validateRegistration, validateLogin, authLimiter } = require("../middleware/validation");
 
 authRouter.use(corsHeader);
 
@@ -46,9 +47,9 @@ authRouter.post(
 
 authRouter.post("/signUp/user/org", [checkForUser], authControl.signUpNewOrgUser);
 
-authRouter.post("/signUp/user", authControl.signUpUser);
+authRouter.post("/signUp/user", [authLimiter, validateRegistration], authControl.signUpUser);
 
-authRouter.post("/login", authControl.loginUser);
+authRouter.post("/login", [authLimiter, validateLogin], authControl.loginUser);
 
 authRouter.put("/signUp/user/confirm_email",authControl.verifyEmail)
 

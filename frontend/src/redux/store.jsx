@@ -5,9 +5,7 @@ import activateOrgReducer from "./org/activateOrgSlice"
 import deactivateOrgStaffReducer from "./org/deactivateOrgStaffSlice";
 import activateBxdpStaffReducer from "./bxdp/activateBxdpStaffSlice";
 import deactivateBxdpStaffReducer from "./bxdp/deactivateBxdpStaffSlice";
-import newReportReducer from "./user/reportBugSlice"
-// import bxdpStaffSignUpReducer from "./bxdpStaffSignUpSlice";
-// import updateStaffMemberReducer from "./updateBXDPStaffSlice";
+import newReportReducer from "./user/reportBugSlice";
 import recoverPasswordReducer from "./user/recoverPasswordSlice";
 import getUserListReducer from "./user/fetchAllUsers";
 import getFeaturedQualifiedContentReducer from "./user/featuredQualifiedContentSlice";
@@ -109,16 +107,6 @@ import updateCategoryReducer from "./categories/updateCategorySlice";
 
 export default configureStore({
   reducer: {
-    // orgUserSignUp: registerOrgUserReducer,
-    // updateOrgAdminData: updateOrgAdminReducer,
-    // inviteOrgStaff: inviteOrgStaffReducer,
-
-    // changeActiveToDeactive: deactivateOrgStaffReducer,
-    // changeDeactiveToActive: activateOrgStaffReducer,
-    // changeActiveToDeactiveBxdp: deactivateBxdpStaffReducer,
-    // changeDeactiveToActiveBxdp: deactiveToActiveBxdpReducer,
-    // createBXPDUser: bxdpStaffSignUpReducer,
-    // editStaffMember: updateStaffMemberReducer,
   
     activateOrg: activateOrgReducer,
     activateProgram: activateProgramReducer,

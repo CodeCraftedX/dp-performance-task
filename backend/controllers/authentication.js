@@ -80,9 +80,9 @@ const signUpMetaAdmin = async (req, res) => {
       is_org_user: is_org_user,
       is_user: false,
       was_invited: was_invited,
-      email_cofirmed:true,
-      profile_cofirmed:true,
-      settings_confirmed:true,
+      email_cofirmed: true,
+      profile_cofirmed: true,
+      settings_confirmed: true,
     });
 
     await user.save();
@@ -249,9 +249,9 @@ const signUpBxdpAdmin = async (req, res) => {
       is_org_user: is_org_user,
       is_user: false,
       was_invited: was_invited,
-      email_cofirmed:true,
-      profile_cofirmed:true,
-      settings_confirmed:true,
+      email_cofirmed: true,
+      profile_cofirmed: true,
+      settings_confirmed: true,
     });
 
     await user.save();
@@ -392,21 +392,20 @@ const signUpOrganization = async (req, res) => {
       is_approved: false,
       is_active: true,
       was_invited: false,
-      banner_url:banner_url,
+      banner_url: banner_url,
       logo_url: logo_url,
     });
     await org.save();
     // console.log("Your org --->", org);
 
     if (org) {
-
       const user = await User.findOne({
         where: { user_id: user_id },
       });
       if (user) {
-        user.org_id= org.org_id,
-        user.email_cofirmed=true,
-        await user.save();
+        (user.org_id = org.org_id),
+          (user.email_cofirmed = true),
+          await user.save();
 
         const inviteLink = `${process.env.DEV_DOMAIN}/login`;
 
@@ -460,7 +459,6 @@ const signUpOrganization = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
-
 
 /*-------------ORG-ADMIN-SIGN-UP--------------*/
 const signUpOrgAdmin = async (req, res) => {
@@ -529,9 +527,9 @@ const signUpOrgAdmin = async (req, res) => {
       is_org_user: is_org_user,
       is_user: false,
       was_invited: was_invited,
-      email_cofirmed:true,
-      profile_cofirmed:true,
-      settings_confirmed:true,
+      email_cofirmed: true,
+      profile_cofirmed: true,
+      settings_confirmed: true,
     });
 
     await user.save();
@@ -692,9 +690,9 @@ const signUpOrgManager = async (req, res) => {
       is_org_user: is_org_user,
       is_user: false,
       was_invited: was_invited,
-      email_cofirmed:true,
-      profile_cofirmed:true,
-      settings_confirmed:true,
+      email_cofirmed: true,
+      profile_cofirmed: true,
+      settings_confirmed: true,
     });
 
     await user.save();
@@ -855,8 +853,8 @@ const signUpOrgUser = async (req, res) => {
       is_org_user: is_org_user,
       is_user: false,
       was_invited: was_invited,
-      profile_cofirmed:true,
-      settings_confirmed:true,
+      profile_cofirmed: true,
+      settings_confirmed: true,
     });
 
     await user.save();
@@ -951,7 +949,7 @@ const signUpOrgUser = async (req, res) => {
 
 /*-------------WEBSITE-USER-SIGN-UP--------------*/
 const signUpUser = async (req, res) => {
-  const { 
+  const {
     profile_url,
     first_name,
     last_name,
@@ -994,13 +992,12 @@ const signUpUser = async (req, res) => {
       return res.status(403).json({ message: "User registration failed!!!" });
     }
 
-
     /*----------------Encrypt-Password-----------------*/
     const salt = await bcrypt.genSalt(10);
     // console.log("Your salt --->", salt);
     const passwordHash = bcrypt.hashSync(password_a, salt);
     // console.log("Your password hash --->", passwordHash);
-console.log("Your profile_url --->", profile_url);
+    console.log("Your profile_url --->", profile_url);
     /*--------------Create-Website-User----------------*/
     const user = await User.create({
       first_name: first_name,
@@ -1008,8 +1005,8 @@ console.log("Your profile_url --->", profile_url);
       user_email: email,
       password: passwordHash,
       password_reset_required: false,
-      profile_img:profile_url,
-      profile_cofirmed:false,
+      profile_img: profile_url,
+      profile_cofirmed: false,
       mou: true,
       is_approved: true,
       is_active: true,
@@ -1020,13 +1017,12 @@ console.log("Your profile_url --->", profile_url);
       is_org_user: false,
       is_user: true,
       was_invited: false,
-      email_cofirmed:false,
+      email_cofirmed: false,
     });
 
     // console.log("Your user --->", user);
 
     /*------------Send-Welcome-Email------------*/
-    
 
     if (user) {
       /*--------Checking-for-Generated-Invite-Tokens-&-Token-Status----------*/
@@ -1061,12 +1057,12 @@ console.log("Your profile_url --->", profile_url);
       });
       await inviteToken.save();
 
-      if(inviteToken){
+      if (inviteToken) {
         const inviteLink = `${process.env.DEV_DOMAIN}/confirm_email?invite_token=${token}&user=${user.user_id}&type=user`;
         user.invite_token = token;
         await user.save();
-         console.log("Your user --->", user);
-         console.log("Your user --->", inviteLink);
+        console.log("Your user --->", user);
+        console.log("Your user --->", inviteLink);
         const welcomeMessage = {
           from: {
             name: `${process.env.DEV_FROM_EMAIL_NAME}`,
@@ -1092,7 +1088,7 @@ console.log("Your profile_url --->", profile_url);
           
           </body>`,
         };
-        
+
         await transporter.verify();
         console.log("Email verified successfully");
         transporter.sendMail(welcomeMessage, function (error, success) {
@@ -1100,11 +1096,11 @@ console.log("Your profile_url --->", profile_url);
             console.log(error, null);
           } else {
             return res.status(200).json({
-              user:user,
+              user: user,
               message: "Email sent to registered user!!!",
             });
           }
-      });
+        });
 
         /*-----------Successful-Server-Response------------*/
         return res.status(200).json({
@@ -1120,7 +1116,6 @@ console.log("Your profile_url --->", profile_url);
     return res.status(500).json({ message: error.message });
   }
 };
-
 
 /*-------------WEBSITE-USER-SIGN-UP--------------*/
 const signUpNewOrgUser = async (req, res) => {
@@ -1141,7 +1136,6 @@ const signUpNewOrgUser = async (req, res) => {
     }
 
     /*-------------Failed-Server-Response--------------*/
-    
 
     /*----------------Encrypt-Password-----------------*/
     const salt = await bcrypt.genSalt(10);
@@ -1167,15 +1161,14 @@ const signUpNewOrgUser = async (req, res) => {
       is_org_user: false,
       is_user: false,
       was_invited: false,
-      email_cofirmed:false,
-      profile_cofirmed:true,
-      settings_confirmed:true,
+      email_cofirmed: false,
+      profile_cofirmed: true,
+      settings_confirmed: true,
     });
 
     // console.log("Your user --->", user);
 
     /*------------Send-Welcome-Email------------*/
-    
 
     if (user) {
       /*--------Checking-for-Generated-Invite-Tokens-&-Token-Status----------*/
@@ -1211,14 +1204,14 @@ const signUpNewOrgUser = async (req, res) => {
       await inviteToken.save();
       console.log("Your token --->", inviteToken);
 
-      const type = "org"
+      const type = "org";
 
-      if(inviteToken){
+      if (inviteToken) {
         const inviteLink = `${process.env.DEV_DOMAIN}/confirm_email?invite_token=${token}&user=${user.user_id}&type=${type}`;
         user.invite_token = token;
         await user.save();
-         console.log("Your user --->", user);
-         console.log("Your user --->", inviteLink);
+        console.log("Your user --->", user);
+        console.log("Your user --->", inviteLink);
         const welcomeMessage = {
           from: {
             name: `${process.env.DEV_FROM_EMAIL_NAME}`,
@@ -1244,7 +1237,7 @@ const signUpNewOrgUser = async (req, res) => {
           
           </body>`,
         };
-       
+
         await transporter.sendMail(welcomeMessage, function (error, success) {
           if (error) {
             console.log(error, null);
@@ -1270,15 +1263,15 @@ const signUpNewOrgUser = async (req, res) => {
   }
 };
 
-
-
 /*-------------USER-LOGIN-------------*/
 const loginUser = async (req, res) => {
   const { email, password } = req.body;
   try {
     /*----------------Look-for-User----------------*/
-    const user = await User.findOne({ where: { user_email: email },
-      include: "profile" });
+    const user = await User.findOne({
+      where: { user_email: email },
+      include: "profile",
+    });
     // console.log("Your user --->", user);
 
     if (!user) {
@@ -1291,16 +1284,13 @@ const loginUser = async (req, res) => {
     /*----------Confirm-Passwords-Match----------*/
     let passwordMatch;
     if (user.was_invited && user.password_reset_required) {
-      /*----------Compare-Unencrypted-Password-With-Input-----------*/
-      if (password == user.password) {
-        passwordMatch = true;
-      }
+      /*----------Compare-Temporary-Password-With-Input-----------*/
+      // For invited users with temporary passwords, still use bcrypt compare
+      // The temporary password should also be hashed when stored
+      passwordMatch = await bcrypt.compare(password, user.password);
     } else {
       /*----------Compare-Encrypted-Password-With-Input-----------*/
       passwordMatch = await bcrypt.compare(password, user.password);
-      console.log(password);
-      console.log(user.password);
-      console.log(passwordMatch);
     }
 
     if (!passwordMatch) {
@@ -1332,13 +1322,13 @@ const loginUser = async (req, res) => {
       org_id: user.org_id,
       first_name: user.first_name,
       last_name: user.last_name,
-      img:user,
-      profile_cofirmed:user.profile_cofirmed,
+      img: user,
+      profile_cofirmed: user.profile_cofirmed,
       zipcode: user.zipcode,
       password_reset_required: user.password_reset_required,
       is_approved: user.is_approved,
       is_active: user.is_active,
-      profile_img:user.profile_img,
+      profile_img: user.profile_img,
       is_logged_in: user.is_logged_in,
       is_meta_admin: user.is_meta_admin,
       is_bxdp_admin: user.is_bxdp_admin,
@@ -1349,8 +1339,8 @@ const loginUser = async (req, res) => {
       was_invited: user.was_invited,
       invite_token: user.invite_token,
       access_token: accessToken,
-      email_cofirmed:user.email_cofirmed,
-      profile:user.profile,
+      email_cofirmed: user.email_cofirmed,
+      profile: user.profile,
     });
   } catch (error) {
     /*-------------Failed-Server-Response--------------*/
@@ -1361,7 +1351,10 @@ const loginUser = async (req, res) => {
 const logoutUser = async (req, res) => {
   const { user_id } = req.body;
   try {
-    const user = await User.findOne({ where: { user_id: user_id }, include: "profile" });
+    const user = await User.findOne({
+      where: { user_id: user_id },
+      include: "profile",
+    });
     // console.log("Your user --->", user);
 
     if (user) {
@@ -1379,9 +1372,6 @@ const logoutUser = async (req, res) => {
   }
 };
 
-
-
-
 /*--------------Verify-Email------------------*/
 const verifyEmail = async (req, res) => {
   const { user_id } = req.body;
@@ -1389,7 +1379,7 @@ const verifyEmail = async (req, res) => {
   try {
     /*-------------Retreive-User-------------*/
     const user = await User.findOne({
-      where: { user_id: user_id }, 
+      where: { user_id: user_id },
     });
 
     /*-------------Approve-Organization-------------*/
@@ -1409,7 +1399,6 @@ const verifyEmail = async (req, res) => {
       return res
         .status(200)
         .json({ message: "Password Successfully Changed!!!" });
-
     }
 
     /*-------------Failed-Server-Response--------------*/

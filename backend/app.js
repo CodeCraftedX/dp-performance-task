@@ -1,7 +1,13 @@
-require('dotenv').config();
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const logger = require("morgan");
+const { errorHandler, notFound } = require("./middleware/errorHandler");
+const {
+  sanitizeInput,
+  securityHeaders,
+  apiLimiter,
+} = require("./middleware/validation");
 const authRoutes = require("./routes/authentication");
 const inviteRoutes = require("./routes/invitation");
 const userRoutes = require("./routes/user");
@@ -26,11 +32,11 @@ const requirementsRoutes = require("./routes/requirements");
 const app = express();
 
 // Allow multiple dev origins (localhost and 127.0.0.1) for convenience
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
-const defaultOrigins = [FRONTEND_URL, 'http://127.0.0.1:5173'];
+const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
+const defaultOrigins = [FRONTEND_URL, "http://127.0.0.1:5173"];
 // Support comma-separated env list as well
-const envOrigins = (process.env.FRONTEND_URL || '')
-  .split(',')
+const envOrigins = (process.env.FRONTEND_URL || "")
+  .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
 const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
@@ -40,21 +46,29 @@ const corsOptions = {
   credentials: true,
 };
 
+// Security middleware
+app.use(securityHeaders);
+app.use(apiLimiter);
+app.use(sanitizeInput);
+
 app.use(cors(corsOptions));
 
 app.use(logger("dev"));
 
-app.use(express.json());
-
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 app.get("/", (req, res) => {
   res.send("Welcome to the BXDP server application!");
 });
 
 // Health check for interview setup
-app.get('/health', (req, res) => {
-  res.json({ ok: true, safeMode: process.env.SAFE_MODE === 'true', storage: process.env.STORAGE_PROVIDER || 'mock' });
+app.get("/health", (req, res) => {
+  res.json({
+    ok: true,
+    safeMode: process.env.SAFE_MODE === "true",
+    storage: process.env.STORAGE_PROVIDER || "mock",
+  });
 });
 
 app.use("/api", authRoutes);
@@ -77,9 +91,16 @@ app.use("/api", categoryRoutes);
 app.use("/api", examplesRoutes);
 app.use("/api", debugRoutes);
 // Serve mock uploads in SAFE_MODE or when using mock storage
-if ((process.env.SAFE_MODE === 'true') || (String(process.env.STORAGE_PROVIDER || '').toLowerCase() === 'mock')) {
-  const path = require('path');
-  app.use('/mock', express.static(path.join(__dirname, '.mock_uploads')));
+if (
+  process.env.SAFE_MODE === "true" ||
+  String(process.env.STORAGE_PROVIDER || "").toLowerCase() === "mock"
+) {
+  const path = require("path");
+  app.use("/mock", express.static(path.join(__dirname, ".mock_uploads")));
 }
+
+// Error handling middleware
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;
